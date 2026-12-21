@@ -83,7 +83,10 @@ Item {
             readonly property var wall: root.choices[modelData.name] || null
             readonly property bool ready: media.item ? media.item.ready : false
             screen: modelData
-            visible: !!wall && ready
+            // Mapping a panel sets its output scale, which can restart image
+            // loading on HiDPI screens. Unmapping it while loading resets the
+            // scale and repeats that cycle. Keep the surface mapped throughout.
+            visible: !!wall
             anchors { left: true; right: true; top: true; bottom: true }
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Bottom

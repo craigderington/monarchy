@@ -1,0 +1,39 @@
+#!/bin/bash
+# Check the real shell and compositor without changing any wallpaper.
+set -euo pipefail
+settings=$(omawalls list --json)
+jq -e 'any(.monitors[]; .pinned)' <<<"$settings" >/dev/null || {
+    echo "Set at least one wallpaper before running this check." >&2
+    exit 1
+}
+check_surfaces() {
+    local status layers
+    status=$(omarchy-shell omawalls status) || return 1
+    layers=$(hyprctl -j layers) || return 1
+    jq -e --argjson status "$status" --argjson layers "$layers" '
+        ($status.error == "") and all(.monitors[];
+            . as $m |
+            [$layers[$m.name].levels["1"][]? | select(.namespace == "omawalls")] as $panels |
+            if $m.pinned then
+                $status.screens[$m.name] == $m.path and ($panels | length) == 1 and
+                $panels[0].w > 0 and $panels[0].h > 0
+            else
+                $status.screens[$m.name] == "" and ($panels | length) == 0
+            end)
+        ' <<<"$settings" >/dev/null
+}
+for attempt in {1..25}; do
+    if check_surfaces; then break; fi
+    sleep 0.2
+done
+# A single ready sample can fall between repeated unmap/remap cycles.
+for sample in {1..6}; do
+    sleep 0.25
+    if ! check_surfaces; then
+        omarchy-shell omawalls status
+        echo "The wallpaper surfaces did not remain stable." >&2
+        exit 1
+    fi
+done
+omarchy-shell omawalls status
+hyprctl -j layers | jq 'to_entries[] | .key as $name | .value.levels["1"][]? | select(.namespace == "omawalls") | {output:$name,w,h}'
