@@ -1,0 +1,24 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+omarchy plugin validate plugin
+desktop-file-validate share/omawalls.desktop
+cmake --install build --prefix "$HOME/.local"
+config="$HOME/.config/omarchy"
+state="$HOME/.local/state/omawalls"
+service="$config/plugins/local.omawalls"
+mkdir -p "$state" "$service"
+if [[ ! -e "$state/wallpapers.json" ]]; then
+    printf '{}\n' > "$state/wallpapers.json"
+fi
+if [[ -f "$config/shell.json" ]] && ! grep -q '"local.omawalls"' "$config/shell.json"; then
+    cp -p "$config/shell.json" "$state/shell.json.before-install.$(date +%s)"
+fi
+install -m 644 plugin/*.qml "$service"
+install -m 644 plugin/manifest.json "$service"
+omarchy-shell shell rescanPlugins
+if ! grep -q '"local.omawalls"' "$config/shell.json"; then
+    omarchy plugin enable local.omawalls
+fi
+sleep 2
+omarchy-shell omawalls status

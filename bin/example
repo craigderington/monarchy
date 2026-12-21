@@ -1,0 +1,20 @@
+#!/bin/bash
+# Build a private, fictional theme and monitor map for the README.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+base="$PWD/build/example"
+current="$base/.local/state/omarchy/current"
+out="$current/theme/backgrounds"
+mkdir -p "$out" "$base/.local/state/omawalls" "$base/bin"
+printf 'horizon\n' > "$current/theme.name"
+printf '%s\n' '#!/bin/sh' 'cat "$(dirname "$0")/monitors.json"' > "$base/bin/hyprctl"
+chmod +x "$base/bin/hyprctl"
+echo '[{"name":"eDP-1","description":"Internal","model":"Laptop","width":1920,"height":1200,"scale":1.5},{"name":"DP-1","description":"Center","model":"Ultrawide","width":2560,"height":1080,"x":1280},{"name":"DP-2","description":"Right","model":"Studio","width":1280,"height":720,"x":3840}]' > "$base/bin/monitors.json"
+for row in '1-dune #c1495c #ffdc88 #562244 #251935' '2-coast #3863aa #f9c2a9 #2b4e7d #182542' '3-pines #1c6665 #d3eabd #256763 #0e333d'; do
+    read -r name sky rim ridge land <<< "$row"
+    magick -size 1600x900 "gradient:$sky-$rim" -fill '#fff5ce' -draw "circle 930,365 930,245" \
+        -fill "$ridge" -draw "polygon 0,330 400,590 780,450 1000,560 1600,340 1600,900 0,900" \
+        -fill "$land" -draw "polygon 0,720 530,490 1150,735 1600,595 1600,900 0,900" "$out/$name.png"
+done
+jq -n --arg dir "$out" '{horizon:{Internal:($dir+"/1-dune.png"),Center:($dir+"/2-coast.png"),Right:($dir+"/3-pines.png")}}' > "$base/.local/state/omawalls/wallpapers.json"
+HOME="$base" PATH="$base/bin:$PATH" OMAWALLS_PREVIEW_HOME="$base" omarchy agent look app --after 2 --out "$PWD/example.png" -- ./build/omawalls
