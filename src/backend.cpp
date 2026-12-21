@@ -6,6 +6,7 @@
 #include <QRectF>
 #include <QRegularExpression>
 #include <QSaveFile>
+#include <QStandardPaths>
 #include <QUrl>
 
 namespace {
@@ -35,7 +36,7 @@ QVariantMap media(const QString &path) {
 
 Backend::Backend(const QString &home, const QString &command)
     : m_home(home), m_current(home + "/.local/state/omarchy/current"),
-      m_state(home + "/.local/state/omawalls/wallpapers.json"), m_command(command) {
+      m_state(home + "/.local/state/monarchy/wallpapers.json"), m_command(command) {
     m_update.setSingleShot(true);
     m_update.setInterval(100);
     connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, [this] { m_update.start(); });
@@ -98,7 +99,7 @@ void Backend::watchService() {
             }
             finish(ok);
         });
-        probe->start("omarchy-shell", {"omawalls", "status"});
+        probe->start("omarchy-shell", {"monarchy", "status"});
     });
 }
 
@@ -267,4 +268,58 @@ QJsonObject Backend::snapshot() const {
     return {{"theme", m_theme},
             {"monitors", QJsonArray::fromVariantList(m_monitors)},
             {"wallpapers", QJsonArray::fromVariantList(m_wallpapers)}};
+}
+
+bool Backend::installServiceFiles(const QString &home, QString *error, const QString &pluginSource) {
+    auto failWith = [error](const QString &message) {
+        if (error)
+            *error = message;
+        return false;
+    };
+    auto writeAtomic = [](const QString &path, const QByteArray &data) {
+        QSaveFile dest(path);
+        dest.setDirectWriteFallback(false);
+        return dest.open(QIODevice::WriteOnly) && dest.write(data) == data.size() && dest.commit();
+    };
+
+    QString source = pluginSource;
+    if (source.isEmpty())
+        source = QStandardPaths::locate(QStandardPaths::GenericDataLocation, "monarchy/plugin",
+                                        QStandardPaths::LocateDirectory);
+    if (source.isEmpty())
+        source = ":/plugin";
+
+    const QString configDir = home + "/.config/omarchy";
+    const QString stateDir = home + "/.local/state/monarchy";
+    const QString serviceDir = configDir + "/plugins/local.monarchy";
+    if (!QDir().mkpath(stateDir) || !QDir().mkpath(serviceDir))
+        return failWith("Cannot create Monarchy state or plugin directory.");
+
+    const QString stateFile = stateDir + "/wallpapers.json";
+    if (!QFileInfo::exists(stateFile) && !writeAtomic(stateFile, "{}\n"))
+        return failWith("Cannot initialize Monarchy state file.");
+
+    const QString shellConfig = configDir + "/shell.json";
+    if (QFileInfo::exists(shellConfig)) {
+        QFile current(shellConfig);
+        if (!current.open(QIODevice::ReadOnly))
+            return failWith("Cannot read existing Omarchy shell.json.");
+        const QByteArray bytes = current.readAll();
+        if (!bytes.contains("\"local.monarchy\"")) {
+            const QString backup =
+                stateDir + "/shell.json.before-install." + QString::number(QDateTime::currentSecsSinceEpoch());
+            if (!writeAtomic(backup, bytes))
+                return failWith("Cannot back up Omarchy shell.json.");
+        }
+    }
+
+    const QStringList pluginFiles{"manifest.json", "Service.qml", "WallpaperVideo.qml"};
+    for (const QString &name : pluginFiles) {
+        QFile in(source + "/" + name);
+        if (!in.open(QIODevice::ReadOnly))
+            return failWith("Cannot read plugin file: " + name);
+        if (!writeAtomic(serviceDir + "/" + name, in.readAll()))
+            return failWith("Cannot write plugin file: " + name);
+    }
+    return true;
 }

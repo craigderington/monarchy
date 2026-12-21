@@ -1,10 +1,13 @@
 <RCC>
     <qresource prefix="/">
         <file alias="Main.qml">Main.qml</file>
-        <file alias="omawalls.svg">../share/omawalls.svg</file>
+        <file alias="monarchy.svg">../share/monarchy.svg</file>
         <file alias="i18n/en.json">i18n/en.json</file>
         <file alias="i18n/da.json">i18n/da.json</file>
         <file alias="i18n/ar.json">i18n/ar.json</file>
         <file alias="SKILL.md">../share/SKILL.md</file>
+        <file alias="plugin/manifest.json">../plugin/manifest.json</file>
+        <file alias="plugin/Service.qml">../plugin/Service.qml</file>
+        <file alias="plugin/WallpaperVideo.qml">../plugin/WallpaperVideo.qml</file>
     </qresource>
 </RCC>

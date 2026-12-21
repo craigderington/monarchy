@@ -6,7 +6,6 @@
   "No active monitors found.": "لم يُعثر على شاشات نشطة.",
   "This display or wallpaper is no longer available.": "لم تعد هذه الشاشة أو الخلفية متاحة.",
   "Cannot save wallpapers.": "تعذر حفظ الخلفيات.",
-  "Monitor Wallpapers": "خلفيات الشاشات",
   "Back": "رجوع",
   "Choose a display": "اختر شاشة",
   "✓ Follow Omarchy": "✓ اتبع Omarchy",
@@ -20,5 +19,5 @@
   "Back or close": "رجوع أو إغلاق",
   "Keyboard shortcuts": "اختصارات لوحة المفاتيح",
   "Quit": "خروج",
-  "Check the local.omawalls service in Omarchy.": "تحقق من خدمة local.omawalls في Omarchy."
+  "Check the local.monarchy service in Omarchy.": "تحقق من خدمة local.monarchy في Omarchy."
 }

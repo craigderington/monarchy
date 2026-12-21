@@ -28,6 +28,7 @@ class Backend : public QObject {
     void reload();
     Q_INVOKABLE bool choose(const QString &identity, const QString &theme, const QString &path);
     QJsonObject snapshot() const;
+    static bool installServiceFiles(const QString &home, QString *error = nullptr, const QString &pluginSource = {});
   signals:
     void changed();
     void queried();

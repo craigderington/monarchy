@@ -6,7 +6,6 @@
   "No active monitors found.": "No active monitors found.",
   "This display or wallpaper is no longer available.": "This display or wallpaper is no longer available.",
   "Cannot save wallpapers.": "Cannot save wallpapers.",
-  "Monitor Wallpapers": "Monitor Wallpapers",
   "Back": "Back",
   "Choose a display": "Choose a display",
   "✓ Follow Omarchy": "✓ Follow Omarchy",
@@ -20,5 +19,5 @@
   "Back or close": "Back or close",
   "Keyboard shortcuts": "Keyboard shortcuts",
   "Quit": "Quit",
-  "Check the local.omawalls service in Omarchy.": "Check the local.omawalls service in Omarchy."
+  "Check the local.monarchy service in Omarchy.": "Check the local.monarchy service in Omarchy."
 }

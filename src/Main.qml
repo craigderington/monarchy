@@ -10,7 +10,7 @@ ApplicationWindow {
     minimumWidth: 530
     minimumHeight: 330
     visible: true
-    title: qsTr("Monitor Wallpapers")
+    title: "Monarchy"
     color: theme.background
     Material.theme: theme.light ? Material.Light : Material.Dark
     Material.accent: theme.accent
@@ -180,7 +180,7 @@ ApplicationWindow {
             horizontalAlignment: Text.AlignHCenter
             wrapMode: Text.Wrap
             color: theme.colors.red
-            text: backend.error || (backend.serviceUnavailable ? qsTr("Check the local.omawalls service in Omarchy.") : "")
+            text: backend.error || (backend.serviceUnavailable ? qsTr("Check the local.monarchy service in Omarchy.") : "")
         }
         Item {
             id: area

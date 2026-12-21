@@ -1,19 +1,19 @@
 #!/bin/bash
 # Check the real shell and compositor without changing any wallpaper.
 set -euo pipefail
-settings=$(omawalls list --json)
+settings=$(monarchy list --json)
 jq -e 'any(.monitors[]; .pinned)' <<<"$settings" >/dev/null || {
     echo "Set at least one wallpaper before running this check." >&2
     exit 1
 }
 check_surfaces() {
     local status layers
-    status=$(omarchy-shell omawalls status) || return 1
+    status=$(omarchy-shell monarchy status) || return 1
     layers=$(hyprctl -j layers) || return 1
     jq -e --argjson status "$status" --argjson layers "$layers" '
         ($status.error == "") and all(.monitors[];
             . as $m |
-            [$layers[$m.name].levels["1"][]? | select(.namespace == "omawalls")] as $panels |
+            [$layers[$m.name].levels["1"][]? | select(.namespace == "monarchy")] as $panels |
             if $m.pinned then
                 $status.screens[$m.name] == $m.path and ($panels | length) == 1 and
                 $panels[0].w > 0 and $panels[0].h > 0
@@ -30,10 +30,10 @@ done
 for sample in {1..6}; do
     sleep 0.25
     if ! check_surfaces; then
-        omarchy-shell omawalls status
+        omarchy-shell monarchy status
         echo "The wallpaper surfaces did not remain stable." >&2
         exit 1
     fi
 done
-omarchy-shell omawalls status
-hyprctl -j layers | jq 'to_entries[] | .key as $name | .value.levels["1"][]? | select(.namespace == "omawalls") | {output:$name,w,h}'
+omarchy-shell monarchy status
+hyprctl -j layers | jq 'to_entries[] | .key as $name | .value.levels["1"][]? | select(.namespace == "monarchy") | {output:$name,w,h}'

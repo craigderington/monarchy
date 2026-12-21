@@ -6,7 +6,6 @@
   "No active monitors found.": "Ingen aktive skærme fundet.",
   "This display or wallpaper is no longer available.": "Denne skærm eller baggrund er ikke længere tilgængelig.",
   "Cannot save wallpapers.": "Kan ikke gemme baggrunde.",
-  "Monitor Wallpapers": "Skærmbaggrunde",
   "Back": "Tilbage",
   "Choose a display": "Vælg en skærm",
   "✓ Follow Omarchy": "✓ Følg Omarchy",
@@ -20,5 +19,5 @@
   "Back or close": "Tilbage eller luk",
   "Keyboard shortcuts": "Tastaturgenveje",
   "Quit": "Afslut",
-  "Check the local.omawalls service in Omarchy.": "Kontrollér tjenesten local.omawalls i Omarchy."
+  "Check the local.monarchy service in Omarchy.": "Kontrollér tjenesten local.monarchy i Omarchy."
 }

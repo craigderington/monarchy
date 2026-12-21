@@ -1,14 +1,12 @@
 [Desktop Entry]
 Type=Application
-Name=Monitor Wallpapers
-Name[da]=Skærmbaggrunde
-Name[ar]=خلفيات الشاشات
+Name=Monarchy
 Comment=Choose a theme wallpaper for each display
 Comment[da]=Vælg en temabaggrund til hver skærm
 Comment[ar]=اختر خلفية من السمة لكل شاشة
-Exec=omawalls open
-Icon=omawalls
+Exec=monarchy open
+Icon=monarchy
 Terminal=false
 Categories=Settings;DesktopSettings;
-Keywords=wallpaper;monitor;display;background;theme;Omarchy;omawalls;
-StartupWMClass=omawalls
+Keywords=wallpaper;monitor;display;background;theme;Omarchy;
+StartupWMClass=monarchy

@@ -1,9 +1,10 @@
-// Omawalls shows a live Hyprland map and the current theme's wallpapers.
+// Monarchy shows a live Hyprland map and the current theme's wallpapers.
 #include <QJsonDocument>
 #include <QQuickImageProvider>
 #include <QSaveFile>
 #include <QScreen>
 #include <QTextStream>
+#include <QThread>
 
 #include <QGuiApplication>
 #include <QIcon>
@@ -54,13 +55,58 @@ static int commandLine(int argc, char **argv) {
     const auto cmd = args.value(0);
     if (cmd == "--help" || cmd == "-h") {
         QString help =
-            "omawalls [open | list | set OUTPUT PATH | reset OUTPUT | skill install | --version] [--json]";
+            "monarchy [open | list | set OUTPUT PATH | reset OUTPUT | service install | skill install | --version] [--json]";
         return output(help, {{"usage", help}});
     }
     if (cmd == "--version")
         return output("1.0.0", {{"version", "1.0.0"}});
+    if (args == QStringList{"service", "install"}) {
+        const QString home = QDir::homePath();
+        const QString serviceDir = home + "/.config/omarchy/plugins/local.monarchy";
+        QString err;
+        if (!Backend::installServiceFiles(home, &err))
+            return output(err, {}, true);
+
+        auto runStep = [](const QString &program, const QStringList &arguments, QByteArray *stdoutOut = nullptr,
+                          QString *stderrOut = nullptr) {
+            QProcess proc;
+            proc.start(program, arguments);
+            if (!proc.waitForStarted(3000) || !proc.waitForFinished(10000)) {
+                proc.kill();
+                return false;
+            }
+            if (stdoutOut)
+                *stdoutOut = proc.readAllStandardOutput();
+            if (stderrOut)
+                *stderrOut = QString::fromUtf8(proc.readAllStandardError()).trimmed();
+            return proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0;
+        };
+
+        QString stepErr;
+        if (!runStep("omarchy", {"plugin", "validate", serviceDir}, nullptr, &stepErr))
+            return output(stepErr.isEmpty() ? "Plugin validation failed" : stepErr, {}, true);
+        if (!runStep("omarchy-shell", {"shell", "rescanPlugins"}, nullptr, &stepErr))
+            return output(stepErr.isEmpty() ? "Could not rescan Omarchy plugins" : stepErr, {}, true);
+
+        bool enabledInConfig = false;
+        QFile shellJson(home + "/.config/omarchy/shell.json");
+        if (shellJson.open(QIODevice::ReadOnly))
+            enabledInConfig = shellJson.readAll().contains("\"local.monarchy\"");
+
+        if (!enabledInConfig) {
+            for (int attempt = 0; attempt < 40; ++attempt) {
+                QByteArray listed;
+                if (runStep("omarchy", {"plugin", "list", "--json"}, &listed) && listed.contains("\"local.monarchy\""))
+                    break;
+                QThread::msleep(50);
+            }
+            if (!runStep("omarchy", {"plugin", "enable", "local.monarchy"}, nullptr, &stepErr))
+                return output(stepErr.isEmpty() ? "Could not enable local.monarchy plugin" : stepErr, {}, true);
+        }
+        return output(serviceDir, {{"id", "local.monarchy"}, {"path", serviceDir}});
+    }
     if (args == QStringList{"skill", "install"}) {
-        QString dir = QDir::homePath() + "/.agents/skills/omawalls";
+        QString dir = QDir::homePath() + "/.agents/skills/monarchy";
         QFile skill(":/SKILL.md");
         QSaveFile dest(dir + "/SKILL.md");
         dest.setDirectWriteFallback(false);
@@ -71,7 +117,7 @@ static int commandLine(int argc, char **argv) {
     }
     if (!(cmd == "list" && args.size() == 1) && !(cmd == "set" && args.size() == 3) &&
         !(cmd == "reset" && args.size() == 2))
-        return output("Invalid arguments. See omawalls --help", {}, true);
+        return output("Invalid arguments. See monarchy --help", {}, true);
     Backend backend;
     QObject::connect(&backend, &Backend::queried, &app, &QCoreApplication::quit);
     QTimer::singleShot(0, &backend, &Backend::refresh);
@@ -101,14 +147,14 @@ int main(int argc, char *argv[]) {
     if (argc > 1 && QByteArray(argv[1]) != "open")
         return commandLine(argc, argv);
     QGuiApplication app(argc, argv);
-    app.setApplicationName("omawalls");
+    app.setApplicationName("monarchy");
     app.setApplicationVersion("1.0.0");
 
-    // Matches the window to omawalls.desktop, so the compositor (Wayland app_id)
+    // Matches the window to monarchy.desktop, so the compositor (Wayland app_id)
     // and the launcher pick up the installed icon. The compiled-in copy covers
     // a run from build/, and needs qt6-svg's icon engine.
-    app.setDesktopFileName("omawalls");
-    app.setWindowIcon(QIcon::fromTheme("omawalls", QIcon(":/omawalls.svg")));
+    app.setDesktopFileName("monarchy");
+    app.setWindowIcon(QIcon::fromTheme("monarchy", QIcon(":/monarchy.svg")));
 
     QQuickStyle::setStyle("Material");
 
@@ -119,7 +165,7 @@ int main(int argc, char *argv[]) {
 
     Theme theme;
     const bool preview = qEnvironmentVariableIsSet("OMARCHY_LOOK_SCREENSHOT");
-    Backend backend(preview ? qEnvironmentVariable("OMAWALLS_PREVIEW_HOME", QDir::homePath()) : QDir::homePath());
+    Backend backend(preview ? qEnvironmentVariable("MONARCHY_PREVIEW_HOME", QDir::homePath()) : QDir::homePath());
     if (!preview)
         backend.watchService();
     QTimer rescan;

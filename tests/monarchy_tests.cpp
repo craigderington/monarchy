@@ -163,7 +163,7 @@ QMap<QString, bool> translatables(const QString &folder, QStringList *problems) 
 
 } // namespace
 
-class MonitorWallpapersTests : public QObject {
+class MonarchyTests : public QObject {
     Q_OBJECT
 
 private slots:
@@ -235,12 +235,34 @@ private slots:
         Backend b(dir.path(),prepare(dir.path()));
         b.refresh();
         QTRY_COMPARE(b.monitors().size(),3);
-        const auto state = dir.filePath(".local/state/omawalls");
+        const auto state = dir.filePath(".local/state/monarchy");
         QDir().mkpath(state);
         QVERIFY(write(state + "/wallpapers.json","broken"));
         QVERIFY(!b.choose("Laptop","dusk",""));
         QVERIFY(!b.error().isEmpty());
         QCOMPARE(QFileInfo(state + "/wallpapers.json").size(),6);
+    }
+
+    void serviceInstallWritesPluginAndBacksUpShellConfig() {
+        QTemporaryDir dir;
+        QVERIFY(QDir(dir.path()).mkpath(".config/omarchy"));
+        QVERIFY(write(dir.filePath(".config/omarchy/shell.json"), "{\"plugins\":[]}\n"));
+
+        QString error;
+        QVERIFY2(Backend::installServiceFiles(dir.path(), &error, ":/plugin"), qPrintable(error));
+
+        const QString serviceDir = dir.filePath(".config/omarchy/plugins/local.monarchy");
+        QVERIFY(QFileInfo::exists(serviceDir + "/manifest.json"));
+        QVERIFY(QFileInfo::exists(serviceDir + "/Service.qml"));
+        QVERIFY(QFileInfo::exists(serviceDir + "/WallpaperVideo.qml"));
+        QVERIFY(QFileInfo::exists(dir.filePath(".local/state/monarchy/wallpapers.json")));
+
+        const QJsonObject manifest = readCatalog(serviceDir + "/manifest.json");
+        QCOMPARE(manifest.value("id").toString(), QString("local.monarchy"));
+
+        const QStringList backups = QDir(dir.filePath(".local/state/monarchy"))
+                                        .entryList({"shell.json.before-install.*"}, QDir::Files);
+        QCOMPARE(backups.size(), 1);
     }
 
     void themeFallsBack() {
@@ -494,5 +516,5 @@ private slots:
     }
 };
 
-QTEST_MAIN(MonitorWallpapersTests)
-#include "omawalls_tests.moc"
+QTEST_MAIN(MonarchyTests)
+#include "monarchy_tests.moc"

@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "local.omawalls",
-  "name": "Monitor Wallpapers",
+  "id": "local.monarchy",
+  "name": "Monarchy",
   "version": "1.0.0",
-  "author": "Omawalls",
+  "author": "Monarchy",
   "description": "Shows the current theme's chosen wallpaper on each display.",
   "kinds": ["service"],
   "keepLoaded": true,

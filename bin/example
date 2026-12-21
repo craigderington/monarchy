@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 base="$PWD/build/example"
 current="$base/.local/state/omarchy/current"
 out="$current/theme/backgrounds"
-mkdir -p "$out" "$base/.local/state/omawalls" "$base/bin"
+mkdir -p "$out" "$base/.local/state/monarchy" "$base/bin"
 printf 'horizon\n' > "$current/theme.name"
 printf '%s\n' '#!/bin/sh' 'cat "$(dirname "$0")/monitors.json"' > "$base/bin/hyprctl"
 chmod +x "$base/bin/hyprctl"
@@ -16,5 +16,5 @@ for row in '1-dune #c1495c #ffdc88 #562244 #251935' '2-coast #3863aa #f9c2a9 #2b
         -fill "$ridge" -draw "polygon 0,330 400,590 780,450 1000,560 1600,340 1600,900 0,900" \
         -fill "$land" -draw "polygon 0,720 530,490 1150,735 1600,595 1600,900 0,900" "$out/$name.png"
 done
-jq -n --arg dir "$out" '{horizon:{Internal:($dir+"/1-dune.png"),Center:($dir+"/2-coast.png"),Right:($dir+"/3-pines.png")}}' > "$base/.local/state/omawalls/wallpapers.json"
-HOME="$base" PATH="$base/bin:$PATH" OMAWALLS_PREVIEW_HOME="$base" omarchy agent look app --after 2 --out "$PWD/example.png" -- ./build/omawalls
+jq -n --arg dir "$out" '{horizon:{Internal:($dir+"/1-dune.png"),Center:($dir+"/2-coast.png"),Right:($dir+"/3-pines.png")}}' > "$base/.local/state/monarchy/wallpapers.json"
+HOME="$base" PATH="$base/bin:$PATH" MONARCHY_PREVIEW_HOME="$base" omarchy agent look app --after 2 --out "$PWD/example.png" -- ./build/monarchy

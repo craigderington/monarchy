@@ -1,11 +1,11 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export OMAWALLS_PREVIEW_HOME="$HOME"
+export MONARCHY_PREVIEW_HOME="$HOME"
 look() {
     local mode="$1"
     shift
-    omarchy agent look app --after 3 --out "$PWD/build/$mode.png" "$@" -- ./build/omawalls
+    omarchy agent look app --after 3 --out "$PWD/build/$mode.png" "$@" -- ./build/monarchy
 }
 look map
 look gallery --keys "Right Space"

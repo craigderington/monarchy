@@ -18,7 +18,7 @@ Item {
     }
     Process {
         id: reader
-        command: [root.home + "/.local/bin/omawalls", "list", "--json"]
+        command: ["monarchy", "list", "--json"]
         stdout: StdioCollector {
             onStreamFinished: {
                 try {
@@ -43,7 +43,7 @@ Item {
     }
 
     FileView {
-        path: root.home + "/.local/state/omawalls/wallpapers.json"
+        path: root.home + "/.local/state/monarchy/wallpapers.json"
         watchChanges: true
         printErrors: false
         onFileChanged: { reload(); update.restart() }
@@ -62,7 +62,7 @@ Item {
     Component.onCompleted: update.start()
 
     IpcHandler {
-        target: "omawalls"
+        target: "monarchy"
         function refresh(): void { root.refresh() }
         function status(): string {
             const screens = {}
@@ -90,7 +90,7 @@ Item {
             anchors { left: true; right: true; top: true; bottom: true }
             exclusionMode: ExclusionMode.Ignore
             WlrLayershell.layer: WlrLayer.Bottom
-            WlrLayershell.namespace: "omawalls"
+            WlrLayershell.namespace: "monarchy"
             WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
             color: "transparent"
             mask: Region {}

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" fill="currentColor" fill-rule="evenodd">
+  <title>Monarchy</title>
+  <rect x="17" y="87" width="94" height="8" rx="4"/>
+  <path d="M60 74h8v15h-8z"/><path d="M49 33h30q6 0 6 6v32q0 7-7 7H50q-7 0-7-7V39q0-6 6-6ZM50 38q-2 0-2 2v28q0 2 2 2h28q2 0 2-2V40q0-2-2-2Z"/>
+  <g transform="translate(24 63) rotate(-16)">
+    <path d="M-4 15h8v15h-8z"/><path d="M-13-16h26q6 0 6 6v21q0 6-6 6h-26q-6 0-6-6v-21q0-6 6-6ZM-12-11q-2 0-2 2V8q0 2 2 2h24q2 0 2-2V-9q0-2-2-2Z"/>
+  </g>
+  <g transform="translate(104 65) rotate(16)">
+    <path d="M-4 13h8v15h-8z"/><path d="M-12-15h24q6 0 6 6V9q0 6-6 6h-24q-6 0-6-6V-9q0-6 6-6ZM-11-10q-2 0-2 2V6q0 2 2 2h22q2 0 2-2V-8q0-2-2-2Z"/>
+  </g>
+</svg>
